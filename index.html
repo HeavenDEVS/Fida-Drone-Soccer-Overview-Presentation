@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Soccer Presentation</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #050510;
+            color: #ffffff;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background Canvas */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Background Shapes */
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: #00F0FF;
+            top: -100px;
+            left: -100px;
+            box-shadow: 0 0 200px #00F0FF;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: #7000FF;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -5s;
+            box-shadow: 0 0 200px #7000FF;
+        }
+
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            background: #FF003C;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+            box-shadow: 0 0 200px #FF003C;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -20px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 20px) scale(1.05); }
+        }
+
+        /* Container */
+        .container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slides Container */
+        .slides-container {
+            width: 720px;
+            height: 960px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.3), 0 0 100px rgba(0, 0, 0, 0.5);
+            background: rgba(20, 20, 35, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Slide */
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            overflow-y: auto;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00F0FF;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 48px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00F0FF, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            color: #00F0FF;
+        }
+
+        h3 {
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p, li, td, th {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #ffffff;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .highlight {
+            color: #00F0FF;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 24px;
+            max-width: 600px;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Cards */
+        .card {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 240, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00F0FF;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* List */
+        ul, ol {
+            list-style: none;
+            padding-left: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        li {
+            position: relative;
+            margin-bottom: 12px;
+            padding-left: 25px;
+        }
+
+        li::before {
+            content: "►";
+            position: absolute;
+            left: 0;
+            color: #FF003C;
+        }
+
+        /* Images */
+        .image-container {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        }
+
+        .image-overlay p {
+            font-size: 14px;
+            font-weight: bold;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid #00F0FF;
+            color: #00F0FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+
+        .nav-button:hover {
+            background: #00F0FF;
+            color: #050510;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+        }
+
+        .dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #00F0FF;
+            transform: scale(1.2);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #00F0FF, #7000FF);
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        /* Title Slide Specific Styles */
+        .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .title-slide h1 {
+            font-size: 64px;
+            margin-bottom: 10px;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .title-slide h2 {
+            font-size: 32px;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        .drone-visual {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            margin-bottom: 50px;
+            position: relative;
+            animation: rotate 20s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .drone-visual img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+
+        .feature-tags {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tag-pill {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 2px solid #00F0FF;
+            color: #00F0FF;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(0, 240, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tag-pill:hover {
+            background: #00F0FF;
+            color: #050510;
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        /* Nigeria Slide Specific Styles */
+        .nigeria-slide h1 {
+            background: linear-gradient(90deg, #008751, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nigeria-slide h3,
+        .nigeria-slide .highlight {
+            color: #008751;
+            text-shadow: 0 0 10px rgba(0, 135, 81, 0.5);
+        }
+
+        .nigeria-slide .card-icon {
+            background: rgba(0, 135, 81, 0.1);
+            color: #008751;
+        }
+
+        /* Future Slide Specific Styles */
+        .vision-box {
+            background: linear-gradient(135deg, rgba(112, 0, 255, 0.2), rgba(0, 240, 255, 0.2));
+            border: 1px solid rgba(112, 0, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .vision-box h3 {
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(112, 0, 255, 0.2));
+            border: 2px solid #00F0FF;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: #00F0FF;
+            margin-bottom: 10px;
+        }
+
+        .cta-sub {
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slides-container {
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .title-slide h1 {
+                font-size: 40px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navigation {
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <div class="slides-container">
+            <!-- Slide 1: Title Slide -->
+            <div class="slide active title-slide" id="slide1">
+                <div class="header">
+                    <h1>DRONE SOCCER</h1>
+                    <h2>THE FUTURE OF TEAM SPORTS</h2>
+                </div>
+
+                <p class="subtitle">Where cutting-edge drone technology meets thrill of competitive soccer</p>
+
+                <div class="drone-visual">
+                    <img src="https://sfile.chatglm.cn/images-ppt/07096ce013ea.jpg" alt="Drone Soccer Ball">
+                </div>
+
+                <div class="feature-tags">
+                    <div class="tag-pill">Innovation</div>
+                    <div class="tag-pill">Teamwork</div>
+                    <div class="tag-pill">Technology</div>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 1 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 2: What is Drone Soccer -->
+            <div class="slide" id="slide2">
+                <div class="header">
+                    <h1>What is Drone Soccer?</h1>
+                    <h2>A REVOLUTIONARY TEAM SPORT FROM THE FUTURE</h2>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">sports_soccer</i></div>
+                        <h3>The Concept</h3>
+                    </div>
+                    <p>Drone Soccer is a <span class="highlight">head-to-head team sport</span> where pilots fly drones encased in protective spherical frames to score goals. It combines the excitement of traditional soccer with cutting-edge drone technology, requiring both piloting skills and team strategy.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">history</i></div>
+                        <h3>Origin & Development</h3>
+                    </div>
+                    <ul>
+                        <li><strong>2016:</strong> Founded in South Korea by Federation of International DroneSoccer Association (FIDA)</li>
+                        <li><strong>2019:</strong> Recognized by FAI (World Air Sports Federation) as Class F9A</li>
+                        <li><strong>2025:</strong> First FAI World Drone Soccer Championships in Shanghai, China</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">public</i></div>
+                        <h3>Global Impact</h3>
+                    </div>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <h3>24+</h3>
+                            <p>Member Countries</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>3D</h3>
+                            <p>Team Sport</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="image-container">
+                    <img src="https://sfile.chatglm.cn/images-ppt/ea8d211a5dc9.jpg" alt="Drone Soccer Match">
+                    <div class="image-overlay">
+                        <p>Drone Soccer in Action</p>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 2 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 3: Rules and Gameplay -->
+            <div class="slide" id="slide3">
+                <div class="header">
+                    <h1>Rules & Gameplay</h1>
+                    <h2>HOW DRONE SOCCER IS PLAYED</h2>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="material-icons">groups</i></div>
+                            <h3>Team Structure</h3>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Players</h3>
+                            <p>3-5 active players per team</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Roles</h3>
+                            <p>1 <span class="highlight">Striker</span> (only can score)<br>Others: Defenders/Support</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="material-icons">sports_score</i></div>
+                            <h3>Match Format</h3>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Duration</h3>
+                            <p>3 sets of 3 minutes each</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Scoring</h3>
+                            <p>Striker flies through opponent's goal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">emoji_events</i></div>
+                        <h3>Key Rules</h3>
+                    </div>
+                    <ul>
+                        <li>Only the <strong>Striker</strong> can score by flying through opponent's goal</li>
+                        <li>Teams must return to their half after scoring before attacking again</li>
+                        <li>Match is played in a netted "flying zone" (up to 20m x 10m)</li>
+                        <li>Teams switch sides after each set</li>
+                        <li>Team winning 2 sets wins the match</li>
+                        <li>Safe operation is mandatory - reckless flying is prohibited</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">terrain</i></div>
+                        <h3>The Playing Field</h3>
+                    </div>
+                    <div class="image-container">
+                        <img src="https://sfile.chatglm.cn/images-ppt/f5f80b155434.jpg" alt="Drone Soccer Arena">
+                        <div class="image-overlay">
+                            <p>Drone Soccer Arena</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 3 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 4: Equipment and Safety -->
+            <div class="slide" id="slide4">
+                <div class="header">
+                    <h1>Equipment & Safety</h1>
+                    <h2>THE GEAR THAT MAKES THE GAME</h2>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">precision_manufacturing</i></div>
+                        <h3>Drone Specifications</h3>
+                    </div>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <h3>Class 20 Drone</h3>
+                            <p>• Diameter: 20cm ±1cm<br>• Weight: <110g<br>• Features: LED lights</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Class 40 Drone</h3>
+                            <p>• Diameter: 40cm ±2cm<br>• Weight: <1,100g<br>• Features: LED lights</p>
+                        </div>
+                    </div>
+                    <ul>
+                        <li><span class="highlight">Spherical protective cage</span> for collision safety</li>
+                        <li>Brushless motors for power and responsiveness</li>
+                        <li>Flight controller for stability</li>
+                        <li>Team-colored LED lighting for identification</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">videogame_asset</i></div>
+                        <h3>Controllers & Arena</h3>
+                    </div>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <h3>Controllers</h3>
+                            <p>• Radio transmitter for piloting<br>• Precise control system<br>• Fail-safe mechanisms</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>The Arena</h3>
+                            <p>• Netted "flying zone"<br>• Rectangular field (2:1 ratio)<br>• Goal rings (30cm/60cm)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">verified_user</i></div>
+                        <h3>Safety Measures</h3>
+                    </div>
+                    <div class="image-container">
+                        <img src="https://sfile.chatglm.cn/images-ppt/07096ce013ea.jpg" alt="Drone Soccer Ball">
+                    </div>
+                    <p>Drones are lightweight and protected by cages. The playing area is enclosed in a netted arena. Strict rules govern drone operation to avoid reckless flying. Damaged drones must be immediately disarmed.</p>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 4 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 5: FIDA Nigeria -->
+            <div class="slide nigeria-slide" id="slide5">
+                <div class="header">
+                    <h1>FIDA Nigeria</h1>
+                    <h2>DRONE SOCCER IN WEST AFRICA</h2>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">flag</i></div>
+                        <h3>Who We Are</h3>
+                    </div>
+                    <p>FIDA Nigeria is the <span class="highlight">first accredited representative</span> of FIDA International Drone Soccer in West Africa, pioneering the sport's development in the region.</p>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="material-icons">school</i></div>
+                            <h3>Educational Programs</h3>
+                        </div>
+                        <ul>
+                            <li>Hands-on training for primary, secondary, and tertiary students</li>
+                            <li>STEM-focused workshops and curriculum integration</li>
+                            <li>Skill development in aviation and drone technology</li>
+                            <li>Community events and structured coaching</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="material-icons">handshake</i></div>
+                            <h3>Key Partnerships</h3>
+                        </div>
+                        <ul>
+                            <li><span class="highlight">Caverton UAV Solution</span> - professional drone operation courses</li>
+                            <li>Nationally recognized licensing programs</li>
+                            <li>Industry-standard pilot certifications</li>
+                            <li>Preparation for Nigeria's drone economy</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">visibility</i></div>
+                        <h3>Our Vision</h3>
+                    </div>
+                    <div class="image-container">
+                        <img src="https://sfile.chatglm.cn/images-ppt/5d236b53e232.jpg" alt="FIDA Nigeria Team">
+                        <div class="image-overlay">
+                            <p>FIDA Nigeria Team</p>
+                        </div>
+                    </div>
+                    <p>To popularize drone soccer across Nigeria through live events, digital streaming, and televised tournaments, connecting local talent to national and international audiences while promoting both innovation and entertainment.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">emoji_events</i></div>
+                        <h3>Global Connection</h3>
+                    </div>
+                    <p>FIDA Nigeria is preparing to represent the country at international competitions, including the <span class="highlight">FIDA World Cup Jeonju 2025</span> and other FAI-sanctioned events.</p>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 5 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 6: Global Popularity -->
+            <div class="slide" id="slide6">
+                <div class="header">
+                    <h1>Global Popularity</h1>
+                    <h2>DRONE SOCCER AROUND THE WORLD</h2>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">public</i></div>
+                        <h3>Where It's Played</h3>
+                    </div>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <h3>South Korea</h3>
+                            <p>Birthplace of drone soccer (2016) with strong school leagues and professional teams</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>United States</h3>
+                            <p>Rapidly growing through U.S. Drone Soccer initiatives and school STEM programs</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Europe</h3>
+                            <p>Emerging leagues in Spain, Netherlands, UK and other countries</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Middle East</h3>
+                            <p>UAE hosting major exhibitions featuring drone soccer</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Asia Pacific</h3>
+                            <p>Growing interest in China, Japan, and among tech-savvy youth</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Africa</h3>
+                            <p>Pioneered by <span class="highlight">FIDA Nigeria</span>, first representative in West Africa</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">emoji_events</i></div>
+                        <h3>International Competitions</h3>
+                    </div>
+                    <div class="grid-item">
+                        <h3>FAI World Drone Soccer Championships</h3>
+                        <p>The premier international competition sanctioned by World Air Sports Federation (FAI), featuring national teams from around the world</p>
+                    </div>
+                    <div class="grid-item">
+                        <h3>FIDA World Cup Jeonju 2025</h3>
+                        <p>Major international tournament bringing together top teams to compete at the highest level of drone soccer</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="grid" style="justify-content: space-around;">
+                        <div class="grid-item">
+                            <h3>24+</h3>
+                            <p>Member Countries</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>2019</h3>
+                            <p>FAI Recognition</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>2025</h3>
+                            <p>World Championships</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 6 OF 7
+                </div>
+            </div>
+
+            <!-- Slide 7: Future and Conclusion -->
+            <div class="slide" id="slide7">
+                <div class="header">
+                    <h1>The Future</h1>
+                    <h2>WHERE DRONE SOCCER IS HEADING</h2>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">rocket_launch</i></div>
+                        <h3>Growth Trajectory</h3>
+                    </div>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <h3>STEM Integration</h3>
+                            <p>Expanding adoption in schools as a hands-on learning tool for aviation, programming, and engineering</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Career Pathways</h3>
+                            <p>Creating opportunities for pilots, engineers, and technicians in growing drone industry</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Global Expansion</h3>
+                            <p>FIDA's goal of a UAV Olympics and growth in underserved regions worldwide</p>
+                        </div>
+                        <div class="grid-item">
+                            <h3>Mainstream Appeal</h3>
+                            <p>With a $1 million World Cup and inclusion in major international events</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="material-icons">psychology</i></div>
+                        <h3>Vision for 2030</h3>
+                    </div>
+                    <div class="vision-box">
+                        <h3>A Staple in Education & Esports</h3>
+                        <p>By 2030, drone soccer could become a cornerstone of educational curricula worldwide, inspiring a new generation of aerospace professionals while establishing itself as a premier esport with global recognition.</p>
+                    </div>
+                    <ul>
+                        <li>Inspiring the next generation of aerospace professionals</li>
+                        <li>Fostering teamwork, technical skills, and strategic thinking</li>
+                        <li>Bridging the gap between sports, technology, and education</li>
+                        <li>Creating inclusive opportunities for all ages and abilities</li>
+                    </ul>
+                </div>
+
+                <div class="cta-box">
+                    <div class="cta-text">JOIN THE REVOLUTION</div>
+                    <div class="cta-sub">Experience the sport that's taking the world by storm</div>
+                </div>
+
+                <div class="footer">
+                    A COMPREHENSIVE PRESENTATION • SLIDE 7 OF 7
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-button" id="prevBtn">
+            <i class="material-icons">chevron_left</i>
+        </button>
+        <div class="dots">
+            <div class="dot active" data-slide="1"></div>
+            <div class="dot" data-slide="2"></div>
+            <div class="dot" data-slide="3"></div>
+            <div class="dot" data-slide="4"></div>
+            <div class="dot" data-slide="5"></div>
+            <div class="dot" data-slide="6"></div>
+            <div class="dot" data-slide="7"></div>
+        </div>
+        <button class="nav-button" id="nextBtn">
+            <i class="material-icons">chevron_right</i>
+        </button>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let currentSlide = 1;
+            const totalSlides = 7;
+
+            function showSlide(n) {
+                const slides = document.querySelectorAll('.slide');
+                slides.forEach(slide => {
+                    slide.classList.remove('active');
+                });
+
+                const currentSlideElement = document.getElementById('slide' + n);
+                currentSlideElement.classList.add('active');
+
+                const dots = document.querySelectorAll('.dot');
+                dots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (parseInt(dot.getAttribute('data-slide')) === n) {
+                        dot.classList.add('active');
+                    }
+                });
+
+                const progress = (n / totalSlides) * 100;
+                document.getElementById('progressBar').style.width = progress + '%';
+
+                currentSlide = n;
+            }
+
+            function nextSlide() {
+                if (currentSlide < totalSlides) {
+                    showSlide(currentSlide + 1);
+                } else {
+                    showSlide(1);
+                }
+            }
+
+            function prevSlide() {
+                if (currentSlide > 1) {
+                    showSlide(currentSlide - 1);
+                } else {
+                    showSlide(totalSlides);
+                }
+            }
+
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+            document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+            document.querySelectorAll('.dot').forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const slideNum = parseInt(this.getAttribute('data-slide'));
+                    showSlide(slideNum);
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    prevSlide();
+                }
+            });
+
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            document.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+
+            document.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                if (touchEndX < touchStartX - 50) {
+                    nextSlide();
+                } else if (touchEndX > touchStartX + 50) {
+                    prevSlide();
+                }
+            });
+
+            showSlide(1);
+        });
+    </script>
+
+    <script>
+        function setup() {
+            let canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('bgCanvas');
+            frameRate(30);
+        }
+
+        let particles = [];
+
+        function draw() {
+            clear();
+            background(5, 5, 16);
+
+            if (particles.length < 50) {
+                particles.push(new Particle());
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].show();
+                particles[i].connect();
+                if (particles[i].finished()) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        class Particle {
+            constructor() {
+                this.x = random(width);
+                this.y = random(height);
+                this.vx = random(-1, 1);
+                this.vy = random(-1, 1);
+                this.alpha = 0;
+                this.maxAlpha = random(50, 150);
+                this.size = random(2, 4);
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.alpha < this.maxAlpha) {
+                    this.alpha += 2;
+                }
+            }
+
+            finished() {
+                return (this.x < 0 || this.x > width || this.y < 0 || this.y > height);
+            }
+
+            show() {
+                noStroke();
+                fill(0, 240, 255, this.alpha);
+                ellipse(this.x, this.y, this.size);
+            }
+
+            connect() {
+                for (let other of particles) {
+                    let d = dist(this.x, this.y, other.x, other.y);
+                    if (d < 100) {
+                        stroke(112, 0, 255, map(d, 0, 100, this.alpha, 0));
+                        strokeWeight(1);
+                        line(this.x, this.y, other.x, other.y);
+                    }
+                }
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+    </script>
+</body>
+</html>
